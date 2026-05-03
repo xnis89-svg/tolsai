@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>XnisAi - أدوات التصميم الذكية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue:#1a56db;--blue-dark:#0d2264;--blue-light:#60a5fa;
+  --gold:#f59e0b;--gold-light:#fcd34d;
+  --bg:#f0f4ff;--white:#fff;--text:#1e293b;--muted:#64748b;
+  --border:#e2e8f0;--radius:16px;
+  --shadow:0 4px 24px rgba(26,86,219,.10);
+  --shadow-h:0 12px 36px rgba(26,86,219,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#0d2264 0%,#1a3faa 45%,#1565c0 100%);padding:.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(13,34,100,.4)}
+.header-logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.hltext{font-size:20px;font-weight:900}.hltext .w{color:#fff}.hltext .g{color:#f59e0b}
+.back-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;padding:6px 16px;border-radius:20px;cursor:pointer;display:none;align-items:center;gap:6px;transition:background .2s}
+.back-btn:hover{background:rgba(255,255,255,.22)}.back-btn.show{display:flex}
+
+/* HOME HERO */
+.home-hero{background:linear-gradient(160deg,#0d2264 0%,#1a3faa 50%,#1565c0 100%);padding:3rem 1.5rem 2.8rem;text-align:center;position:relative;overflow:hidden}
+.home-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 10% 60%,rgba(245,158,11,.15) 0%,transparent 50%),radial-gradient(ellipse at 90% 15%,rgba(255,255,255,.07) 0%,transparent 45%)}
+.hero-logo{width:100px;height:100px;border-radius:50%;border:3px solid rgba(245,158,11,.55);box-shadow:0 0 0 6px rgba(245,158,11,.1),0 0 40px rgba(245,158,11,.25);position:relative;margin-bottom:.8rem;object-fit:cover}
+.hero-badge{display:inline-block;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fcd34d;font-size:12px;padding:4px 14px;border-radius:20px;margin-bottom:.9rem;position:relative}
+.home-hero h1{font-size:27px;font-weight:900;color:#fff;position:relative;margin-bottom:.6rem;line-height:1.4;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.home-hero h1 span{color:#fcd34d}
+.home-hero p{color:#bfdbfe;font-size:13.5px;position:relative;max-width:420px;margin:0 auto 1.8rem;line-height:1.8}
+.hero-stats{display:flex;justify-content:center;gap:2.5rem;position:relative}
+.stat-num{font-size:22px;font-weight:900;background:linear-gradient(135deg,#fcd34d,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:11px;color:#93c5fd;margin-top:2px}
+
+/* FILTER */
+.filter-nav{background:var(--white);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.fl{font-size:12px;color:var(--muted)}
+.filter-btn{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Cairo',sans-serif;font-size:12px;padding:5px 13px;border-radius:20px;cursor:pointer;transition:all .2s}
+.filter-btn:hover{border-color:var(--blue);color:var(--blue)}
+.filter-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* CARDS */
+.cards-section{padding:1.5rem;flex:1}
+.sec-label{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px}
+.tool-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;cursor:pointer;transition:all .22s;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.tool-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 var(--radius) var(--radius);opacity:0;transition:opacity .2s}
+.tool-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:var(--shadow-h)}
+.tool-card:hover::after{opacity:1}
+.tc-blue::after{background:linear-gradient(90deg,#1a56db,#60a5fa)}
+.tc-gold::after{background:linear-gradient(90deg,#f59e0b,#fde68a)}
+.tc-teal::after{background:linear-gradient(90deg,#0d9488,#5eead4)}
+.tc-purple::after{background:linear-gradient(90deg,#7c3aed,#c4b5fd)}
+.tc-green::after{background:linear-gradient(90deg,#059669,#6ee7b7)}
+.tc-red::after{background:linear-gradient(90deg,#dc2626,#fca5a5)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between}
+.card-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.tc-blue .card-icon{background:#dbeafe}.tc-gold .card-icon{background:#fef3c7}.tc-teal .card-icon{background:#ccfbf1}
+.tc-purple .card-icon{background:#ede9fe}.tc-green .card-icon{background:#d1fae5}.tc-red .card-icon{background:#fee2e2}
+.badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700}
+.b-hot{background:#fee2e2;color:#b91c1c}.b-new{background:#d1fae5;color:#065f46}
+.b-ai{background:#ede9fe;color:#6d28d9}.b-free{background:#dbeafe;color:#1d4ed8}.b-gold{background:#fef3c7;color:#92400e}
+.card-title{font-size:15px;font-weight:700;color:var(--text)}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.7;flex:1}
+.card-arrow{font-size:12px;font-weight:700;color:var(--blue);margin-top:2px}
+
+/* TOOL PAGE */
+.tool-page{flex:1;display:flex;flex-direction:column}
+.tool-hero{padding:1.8rem 1.5rem 1.5rem;background:linear-gradient(135deg,#0d2264 0%,#1a3faa 60%,#1565c0 100%);text-align:center;position:relative;overflow:hidden}
+.tool-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(245,158,11,.1) 0%,transparent 55%)}
+.tool-icon-big{width:70px;height:70px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto .9rem;background:rgba(255,255,255,.12);position:relative}
+.tool-hero h2{font-size:22px;font-weight:900;color:#fff;margin-bottom:.4rem;position:relative}
+.tool-hero p{font-size:13px;color:#bfdbfe;position:relative;line-height:1.6}
+.ai-badge-hero{display:inline-flex;align-items:center;gap:5px;background:rgba(245,158,11,.2);border:1px solid rgba(245,158,11,.4);color:#fcd34d;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:.7rem;position:relative}
+.tool-body{padding:1.5rem;flex:1;display:flex;flex-direction:column;gap:1rem}
+
+/* FORM */
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:13px;font-weight:700;color:var(--text)}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--text);background:var(--white);transition:border-color .2s;outline:none;resize:vertical}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.08)}
+.form-textarea{min-height:90px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--border);background:var(--white);font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;color:var(--muted);padding:6px 13px;border-radius:20px;cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.selected{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* BUTTONS */
+.btn-primary{background:linear-gradient(135deg,#1a56db,#1d4ed8);color:#fff;border:none;border-radius:12px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;padding:13px 24px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;box-shadow:0 4px 16px rgba(26,86,219,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(26,86,219,.4)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+/* LOADING */
+.loading-bar{display:none;align-items:center;gap:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;font-size:13px;color:var(--blue);font-weight:600}
+.loading-bar.show{display:flex}
+.spinner{width:20px;height:20px;border-radius:50%;border:2px solid #bfdbfe;border-top-color:var(--blue);animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* RESULT */
+.result-box{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.2rem;display:none;flex-direction:column;gap:12px;animation:fadeUp .4s ease}
+.result-box.show{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-label{font-size:12px;font-weight:700;color:var(--blue);display:flex;align-items:center;gap:6px}
+.result-label::before{content:'✦';color:var(--gold)}
+.result-content{font-size:13px;color:var(--text);line-height:1.9;white-space:pre-wrap;max-height:340px;overflow-y:auto}
+.result-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-copy{background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer;transition:all .2s}
+.btn-copy:hover{background:#e0f2fe}
+.btn-copy.copied{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
+
+/* COLOR SWATCH */
+.color-row{display:flex;gap:8px;flex-wrap:wrap}
+.color-swatch{width:34px;height:34px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0}
+.color-swatch.selected{border-color:var(--text);transform:scale(1.15)}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:6px}
+.check-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);padding:8px 12px;background:var(--white);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s}
+.check-item:hover{border-color:var(--blue)}
+.check-item.checked{background:#eff6ff;border-color:var(--blue);color:var(--blue)}
+.check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .15s}
+.check-item.checked .check-box{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:2rem 1rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--white)}
+.upload-zone:hover,.upload-zone.over{border-color:var(--blue);background:#eff6ff}
+.upload-zone-icon{font-size:36px;margin-bottom:8px}
+.upload-zone p{font-size:13px;color:var(--muted)}
+.upload-zone strong{color:var(--blue)}
+.file-info{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:12px 14px;display:none;align-items:center;gap:10px}
+.file-info.show{display:flex}
+.fi-name{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.fi-size{font-size:12px;color:var(--muted)}
+.img-preview{width:100%;max-height:200px;object-fit:contain;border-radius:12px;border:1px solid var(--border);display:none;background:#f8fafc}
+.img-preview.show{display:block}
+
+/* RANGE */
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:#dbeafe;border-radius:3px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--blue);border-radius:50%;cursor:pointer;box-shadow:0 2px 8px rgba(26,86,219,.3)}
+.range-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+/* PROGRESS */
+.progress-wrap{background:#e2e8f0;border-radius:10px;height:8px;overflow:hidden}
+.progress-bar{background:linear-gradient(90deg,var(--blue),var(--blue-light));height:100%;border-radius:10px;transition:width .4s;width:0}
+
+/* FOOTER */
+.footer{background:linear-gradient(135deg,#0d2264,#1a3faa);text-align:center;padding:1.5rem 1rem}
+.footer-lt{font-size:20px;font-weight:900}.footer-lt .fw{color:#fff}.footer-lt .fg{color:#f59e0b}
+.footer-div{width:40px;height:2px;background:linear-gradient(90deg,#f59e0b,#1a56db);margin:8px auto;border-radius:2px}
+.footer-sub{font-size:11px;color:#93c5fd}
+
+/* NOTIF */
+.notif{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e293b;color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:25px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.25);transition:transform .3s ease;pointer-events:none;white-space:nowrap}
+.notif.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="notif" id="notif"></div>
+
+<!-- ══ HOME ══ -->
+<div class="page active" id="page-home">
+  <div class="header">
+    <div class="header-logo" onclick="goHome()">
+      <span class="hltext"><span class="w">Xnis</span><span class="g">Ai</span></span>
+    </div>
+  </div>
+  <div class="home-hero">
+    <div style="position:relative">
+      <div class="hero-badge">✦ أدوات تصميم بالذكاء الاصطناعي</div>
+      <h1>صمّم <span>متجرك الإلكتروني</span><br/>باحترافية تامة</h1>
+      <p>كل أدوات التصميم في مكان واحد — مدعومة بالكامل بالذكاء الاصطناعي</p>
+      <div class="hero-stats">
+        <div><div class="stat-num">6</div><div class="stat-label">أداة AI</div></div>
+        <div><div class="stat-num">100%</div><div class="stat-label">ذكاء اصطناعي</div></div>
+        <div><div class="stat-num">مجاني</div><div class="stat-label">بالكامل</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="filter-nav">
+    <span class="fl">تصفية:</span>
+    <button class="filter-btn active" onclick="filterCards('all',this)">الكل</button>
+    <button class="filter-btn" onclick="filterCards('landing',this)">صفحات الهبوط</button>
+    <button class="filter-btn" onclick="filterCards('brand',this)">الهوية البصرية</button>
+    <button class="filter-btn" onclick="filterCards('image',this)">الصور</button>
+    <button class="filter-btn" onclick="filterCards('content',this)">المحتوى</button>
+  </div>
+  <div class="cards-section">
+    <p class="sec-label">⚡ أدوات XnisAi — مدعومة بالكامل بـ AI</p>
+    <div class="cards-grid">
+      <div class="tool-card tc-blue" data-cat="landing" onclick="goPage('page-landing')">
+        <div class="card-top"><div class="card-icon">🎯</div><span class="badge b-hot">🔥 مميز</span></div>
+        <div class="card-title">تصميم صفحة هبوط</div>
+        <p class="card-desc">أنشئ محتوى صفحة هبوط احترافية عالية التحويل بمساعدة الذكاء الاصطناعي.</p>
+        <div class="card-arrow">ابدأ التصميم →</div>
+      </div>
+      <div class="tool-card tc-gold" data-cat="brand" onclick="goPage('page-logo')">
+        <div class="card-top"><div class="card-icon">✏️</div><span class="badge b-gold">✦ جديد</span></div>
+        <div class="card-title">تصميم شعار</div>
+        <p class="card-desc">احصل على أفكار شعارات احترافية ومفصلة لعلامتك التجارية بالـ AI.</p>
+        <div class="card-arrow">صمم شعارك →</div>
+      </div>
+      <div class="tool-card tc-teal" data-cat="image" onclick="goPage('page-slider')">
+        <div class="card-top"><div class="card-icon">🖼️</div><span class="badge b-ai">AI</span></div>
+        <div class="card-title">تصميم سلايدر</div>
+        <p class="card-desc">أنشئ نصوص وأفكار سلايدرات جذابة لمتجرك الإلكتروني بالذكاء الاصطناعي.</p>
+        <div class="card-arrow">إنشاء سلايدر →</div>
+      </div>
+      <div class="tool-card tc-purple" data-cat="image" onclick="goPage('page-product-img')">
+        <div class="card-top"><div class="card-icon">📸</div><span class="badge b-ai">AI</span></div>
+        <div class="card-title">تصميم صورة منتج</div>
+        <p class="card-desc">اكتب وصفاً احترافياً لصورة منتجك يجذب المشترين ويزيد المبيعات.</p>
+        <div class="card-arrow">صمم الوصف →</div>
+      </div>
+      <div class="tool-card tc-green" data-cat="content" onclick="goPage('page-publish')">
+        <div class="card-top"><div class="card-icon">📝</div><span class="badge b-new">✓ AI</span></div>
+        <div class="card-title">نشر المنتج باحترافية</div>
+        <p class="card-desc">أكتب وصفاً تسويقياً مقنعاً لمنتجاتك يزيد من نسبة المبيعات فوراً.</p>
+        <div class="card-arrow">انشر منتجك →</div>
+      </div>
+      <div class="tool-card tc-red" data-cat="image" onclick="goPage('page-compress')">
+        <div class="card-top"><div class="card-icon">⚡</div><span class="badge b-ai">AI</span></div>
+        <div class="card-title">ضغط الصور بالـ AI</div>
+        <p class="card-desc">اضغط صورتك وحلل محتواها بالذكاء الاصطناعي للحصول على أفضل إعدادات.</p>
+        <div class="card-arrow">اضغط الصور →</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-lt"><span class="fw">Xnis</span><span class="fg">Ai</span></div>
+    <div class="footer-div"></div>
+    <div class="footer-sub">جميع الحقوق محفوظة © 2025 XnisAi</div>
+  </div>
+</div>
+
+<!-- ══ PAGE: صفحة الهبوط ══ -->
+<div class="page" id="page-landing">
+  <div class="header"><div class="header-logo" onclick="goHome()"><span class="hltext"><span class="w">Xnis</span><span class="g">Ai</span></span></div><button class="back-btn show" onclick="goHome()">← رجوع</button></div>
+  <div class="tool-page">
+    <div class="tool-hero">
+      <div class="tool-icon-big">🎯</div>
+      <h2>تصميم صفحة هبوط</h2>
+      <p>أنشئ محتوى صفحة هبوط احترافية عالية التحويل</p>
+      <div class="ai-badge-hero">✦ مدعوم بالذكاء الاصطناعي</div>
+    </div>
+    <div class="tool-body">
+      <div class="form-group"><label class="form-label">اسم المنتج أو الخدمة *</label><input class="form-input" id="l-product" placeholder="مثال: عطر الورد الفاخر"/></div>
+      <div class="form-group"><label class="form-label">الجمهور المستهدف</label><input class="form-input" id="l-audience" placeholder="مثال: النساء من 25-40 سنة"/></div>
+      <div class="form-group"><label class="form-label">هدف الصفحة</label><div class="chips"><div class="chip selected" data-group="lgoal">بيع مباشر</div><div class="chip" data-group="lgoal">جمع بيانات</div><div class="chip" data-group="lgoal">التسجيل</div><div class="chip" data-group="lgoal">تحميل تطبيق</div></div></div>
+      <div class="form-group"><label class="form-label">أبرز ميزة للمنتج</label><input class="form-input" id="l-feature" placeholder="مثال: شحن مجاني، ضمان سنة"/></div>
+      <div class="form-group"><label class="form-label">نبرة الصفحة</label><div class="chips"><div class="chip selected" data-group="ltone">احترافية</div><div class="chip" data-group="ltone">ودية</div><div class="chip" data-group="ltone">مثيرة</div><div class="chip" data-group="ltone">فاخرة</div></div></div>
+      <button class="btn-primary" onclick="runLanding()">✦ توليد محتوى صفحة الهبوط</button>
+      <div class="loading-bar" id="l-load"><div class="spinner"></div>الذكاء الاصطناعي يبدع محتواك...</div>
+      <div class="result-box" id="l-res"><div class="result-label">محتوى صفحة الهبوط</div><div class="result-content" id="l-res-t"></div><div class="result-actions"><button class="btn-copy" onclick="copyRes('l-res-t',this)">📋 نسخ المحتوى</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: تصميم شعار ══ -->
+<div class="page" id="page-logo">
+  <div class="header"><div class="header-logo" onclick="goHome()"><span class="hltext"><span class="w">Xnis</span><span class="g">Ai</span></span></div><button class="back-btn show" onclick="goHome()">← رجوع</button></div>
+  <div class="tool-page">
+    <div class="tool-hero">
+      <div class="tool-icon-big">✏️</div>
+      <h2>تصميم شعار</h2>
+      <p>احصل على أفكار شعارات احترافية لعلامتك التجارية</p>
+      <div class="ai-badge-hero">✦ مدعوم بالذكاء الاصطناعي</div>
+    </div>
+    <div class="tool-body">
+      <div class="form-group"><label class="form-label">اسم العلامة التجارية *</label><input class="form-input" id="logo-name" placeholder="مثال: نور للعناية بالبشرة"/></div>
+      <div class="form-group"><label class="form-label">نوع النشاط التجاري</label><select class="form-select" id="logo-type"><option>متجر إلكتروني</option><option>مطعم وكافيه</option><option>عيادة وصحة</option><option>تقنية وبرمجة</option><option>أزياء وموضة</option><option>تعليم واستشارات</option><option>سفر وسياحة</option><option>عقارات</option><option>أخرى</option></select></div>
+      <div class="form-group"><label class="form-label">الألوان المفضلة</label>
+        <div class="color-row">
+          <div class="color-swatch selected" style="background:#1a56db" data-color="الأزرق" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#dc2626" data-color="الأحمر" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#059669" data-color="الأخضر" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#f59e0b" data-color="الذهبي" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#7c3aed" data-color="البنفسجي" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#0d9488" data-color="الفيروزي" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#1e293b" data-color="الأسود" onclick="selColor(this)"></div>
+          <div class="color-swatch" style="background:#ec4899" data-color="الوردي" onclick="selColor(this)"></div>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">شخصية العلامة</label><div class="chips"><div class="chip selected" data-group="bperson">فاخرة وراقية</div><div class="chip" data-group="bperson">ودية وشبابية</div><div class="chip" data-group="bperson">موثوقة واحترافية</div><div class="chip" data-group="bperson">مرحة وإبداعية</div></div></div>
+      <div class="form-group"><label class="form-label">شعار مختصر (اختياري)</label><input class="form-input" id="logo-slogan" placeholder="مثال: جودة بلا حدود"/></div>
+      <button class="btn-primary" onclick="runLogo()">✦ توليد أفكار الشعار</button>
+      <div class="loading-bar" id="logo-load"><div class="spinner"></div>الذكاء الاصطناعي يصمم أفكار الشعار...</div>
+      <div class="result-box" id="logo-res"><div class="result-label">أفكار تصميم الشعار</div><div class="result-content" id="logo-res-t"></div><div class="result-actions"><button class="btn-copy" onclick="copyRes('logo-res-t',this)">📋 نسخ الأفكار</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: سلايدر ══ -->
+<div class="page" id="page-slider">
+  <div class="header"><div class="header-logo" onclick="goHome()"><span class="hltext"><span class="w">Xnis</span><span class="g">Ai</span></span></div><button class="back-btn show" onclick="goHome()">← رجوع</button></div>
+  <div class="tool-page">
+    <div class="tool-hero">
+      <div class="tool-icon-big">🖼️</div>
+      <h2>تصميم سلايدر</h2>
+      <p>أنشئ نصوص وأفكار سلايدرات جذابة لمتجرك</p>
+      <div class="ai-badge-hero">✦ مدعوم بالذكاء الاصطناعي</div>
+    </div>
+    <div class="tool-body">
+      <div class="form-group"><label class="form-label">اسم المتجر أو العلامة *</label><input class="form-input" id="sl-store" placeholder="مثال: متجر الأناقة"/></div>
+      <div class="form-group"><label class="form-label">موضوع السلايدر</label><div class="chips"><div class="chip selected" data-group="sltopic">عرض موسمي</div><div class="chip" data-group="sltopic">منتج جديد</div><div class="chip" data-group="sltopic">تخفيضات</div><div class="chip" data-group="sltopic">ترحيب</div><div class="chip" data-group="sltopic">حدث خاص</div></div></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">عدد الشرائح</label><select class="form-select" id="sl-count"><option>3 شرائح</option><option>4 شرائح</option><option>5 شرائح</option></select></div>
+        <div class="form-group"><label class="form-label">نسبة الخصم</label><input class="form-input" id="sl-disc" placeholder="مثال: 30%"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">تفاصيل إضافية</label><textarea class="form-textarea" id="sl-extra" placeholder="مثال: نهاية العرض الجمعة، شحن مجاني..."></textarea></div>
+      <button class="btn-primary" onclick="runSlider()">✦ توليد نصوص السلايدر</button>
+      <div class="loading-bar" id="sl-load"><div class="spinner"></div>الذكاء الاصطناعي يكتب السلايدر...</div>
+      <div class="result-box" id="sl-res"><div class="result-label">نصوص السلايدر الاحترافية</div><div class="result-content" id="sl-res-t"></div><div class="result-actions"><button class="btn-copy" onclick="copyRes('sl-res-t',this)">📋 نسخ النصوص</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: صورة منتج ══ -->
+<div class="page" id="page-product-img">
+  <div class="header"><div class="header-logo" onclick="goHome()"><span class="hltext"><span class="w">Xnis</span><span class="g">Ai</span></span></div><button class="back-btn show" onclick="goHome()">← رجوع</button></div>
+  <div class="tool-page">
+    <div class="tool-hero">
+      <div class="tool-icon-big">📸</div>
+      <h2>تصميم صورة منتج</h2>
+      <p>اكتب وصفاً احترافياً يجذب المشترين لصورة منتجك</p>
+      <div class="ai-badge-hero">✦ مدعوم بالذكاء الاصطناعي</div>
+    </div>
+    <div class="tool-body">
+      <div class="form-group"><label class="form-label">اسم المنتج *</label><input class="form-input" id="pi-name" placeholder="مثال: حقيبة يد جلد طبيعي"/></div>
+      <div class="form-group"><label class="form-label">وصف مختصر للمنتج</label><textarea class="form-textarea" id="pi-desc" placeholder="مثال: حقيبة يد نسائية من الجلد الطبيعي، اللون بني فاتح..."></textarea></div>
+      <div class="form-group"><label class="form-label">المنصة المستهدفة</label><div class="chips"><div class="chip selected" data-group="piplatform">Instagram</div><div class="chip" data-group="piplatform">متجر إلكتروني</div><div class="chip" data-group="piplatform">Facebook</div><div class="chip" data-group="piplatform">TikTok</div><div class="chip" data-group="piplatform">Snapchat</div></div></div>
+      <div class="form-group"><label class="form-label">نوع المحتوى</label><div class="chips"><div class="chip selected" data-group="pitype">وصف + هاشتاقات</div><div class="chip" data-group="pitype">وصف قصير</div><div class="chip" data-group="pitype">إعلان مدفوع</div><div class="chip" data-group="pitype">قصة Story</div></div></div>
+      <div class="form-group"><label class="form-label">السعر (اختياري)</label><input class="form-input" id="pi-price" placeholder="مثال: 299 ريال"/></div>
+      <button class="btn-primary" onclick="runProductImg()">✦ توليد وصف الصورة</button>
+      <div class="loading-bar" id="pi-load"><div class="spinner"></div>الذكاء الاصطناعي يكتب الوصف...</div>
+      <div class="result-box" id="pi-res"><div class="result-label">وصف الصورة الاحترافي</div><div class="result-content" id="pi-res-t"></div><div class="result-actions"><button class="btn-copy" onclick="copyRes('pi-res-t',this)">📋 نسخ الوصف</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: نشر المنتج ══ -->
+<div class="page" id="page-publish">
+  <div class="header"><div class="header-logo" onclick="goHome()"><span class="hltext"><span class="w">Xnis</span><span class="g">Ai</span></span></div><button class="back-btn show" onclick="goHome()">← رجوع</button></div>
+  <div class="tool-page">
+    <div class="tool-hero">
+      <div class="tool-icon-big">📝</div>
+      <h2>نشر المنتج باحترافية</h2>
+      <p>أنشئ وصفاً تسويقياً مقنعاً يزيد من مبيعاتك</p>
+      <div class="ai-badge-hero">✦ مدعوم بالذكاء الاصطناعي</div>
+    </div>
+    <div class="tool-body">
+      <div class="form-group"><label class="form-label">اسم المنتج *</label><input class="form-input" id="pub-name" placeholder="مثال: كريم مرطب للوجه"/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">السعر</label><input class="form-input" id="pub-price" placeholder="مثال: 150 ريال"/></div>
+        <div class="form-group"><label class="form-label">التصنيف</label><select class="form-select" id="pub-cat"><option>عناية بالبشرة</option><option>أزياء وملابس</option><option>إلكترونيات</option><option>منزل وديكور</option><option>رياضة ولياقة</option><option>طعام وشراب</option><option>كتب وتعليم</option><option>أخرى</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">المميزات الرئيسية</label><textarea class="form-textarea" id="pub-features" placeholder="مثال: طبيعي 100%، خالي من البارابين..."></textarea></div>
+      <div class="form-group"><label class="form-label">المنصة</label><div class="chips"><div class="chip selected" data-group="pubplat">متجر إلكتروني</div><div class="chip" data-group="pubplat">Instagram</div><div class="chip" data-group="pubplat">Facebook</div><div class="chip" data-group="pubplat">Snapchat</div></div></div>
+      <div class="form-group"><label class="form-label">ما تريد تضمينه</label>
+        <div class="checklist">
+          <label class="check-item checked" onclick="tCheck(this)"><div class="check-box">✓</div>وصف تسويقي جذاب</label>
+          <label class="check-item checked" onclick="tCheck(this)"><div class="check-box">✓</div>نقاط مميزات بالرموز</label>
+          <label class="check-item" onclick="tCheck(this)"><div class="check-box"></div>هاشتاقات مناسبة</label>
+          <label class="check-item" onclick="tCheck(this)"><div class="check-box"></div>دعوة للشراء (CTA)</label>
+          <label class="check-item" onclick="tCheck(this)"><div class="check-box"></div>أسئلة وأجوبة شائعة</label>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="runPublish()">✦ توليد وصف المنتج</button>
+      <div class="loading-bar" id="pub-load"><div class="spinner"></div>الذكاء الاصطناعي يكتب وصف المنتج...</div>
+      <div class="result-box" id="pub-res"><div class="result-label">وصف المنتج الاحترافي</div><div class="result-content" id="pub-res-t"></div><div class="result-actions"><button class="btn-copy" onclick="copyRes('pub-res-t',this)">📋 نسخ الوصف</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: ضغط الصور ══ -->
+<div class="page" id="page-compress">
+  <div class="header"><div class="header-logo" onclick="goHome()"><span class="hltext"><span class="w">Xnis</span><span class="g">Ai</span></span></div><button class="back-btn show" onclick="goHome()">← رجوع</button></div>
+  <div class="tool-page">
+    <div class="tool-hero">
+      <div class="tool-icon-big">⚡</div>
+      <h2>ضغط الصور بالـ AI</h2>
+      <p>اضغط صورتك واحصل على تحليل ذكي وتوصيات مخصصة</p>
+      <div class="ai-badge-hero">✦ ضغط فوري + تحليل AI</div>
+    </div>
+    <div class="tool-body">
+      <div class="upload-zone" id="cmp-zone" onclick="document.getElementById('cmp-input').click()" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="cmpDrop(event)">
+        <div class="upload-zone-icon">🖼️</div>
+        <p><strong>اضغط لرفع صورة</strong> أو اسحب وأفلت</p>
+        <p style="font-size:11px;margin-top:4px">PNG · JPG · WEBP — حتى 10MB</p>
+        <input type="file" id="cmp-input" accept="image/*" style="display:none" onchange="cmpLoad(this.files[0])"/>
+      </div>
+      <div class="file-info" id="cmp-finfo"><span style="font-size:20px">📄</span><span class="fi-name" id="cmp-fname"></span><span class="fi-size" id="cmp-fsize"></span></div>
+      <img class="img-preview" id="cmp-preview" alt="معاينة"/>
+      <div id="cmp-opts" style="display:none;flex-direction:column;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">جودة الضغط: <strong id="qval">75</strong>%</label>
+          <input type="range" id="qrange" min="10" max="95" value="75" oninput="document.getElementById('qval').textContent=this.value"/>
+          <div class="range-label"><span>ضغط أكثر</span><span>جودة أعلى</span></div>
+        </div>
+        <div class="form-group"><label class="form-label">صيغة الإخراج</label><div class="chips"><div class="chip selected" data-group="fmt">JPEG</div><div class="chip" data-group="fmt">PNG</div><div class="chip" data-group="fmt">WEBP</div></div></div>
+        <div class="form-group"><label class="form-label">الاستخدام المقصود</label><div class="chips"><div class="chip selected" data-group="imguse">متجر إلكتروني</div><div class="chip" data-group="imguse">سوشيال ميديا</div><div class="chip" data-group="imguse">موقع ويب</div><div class="chip" data-group="imguse">إعلانات</div></div></div>
+        <button class="btn-primary" onclick="runCompress()">⚡ ضغط + تحليل AI للصورة</button>
+      </div>
+      <div class="loading-bar" id="cmp-load"><div class="spinner"></div>جارٍ الضغط والتحليل بالذكاء الاصطناعي...</div>
+      <div class="result-box" id="cmp-res">
+        <div class="result-label">نتيجة الضغط</div>
+        <div id="cmp-stats" style="font-size:13px;color:var(--text);line-height:2.2"></div>
+        <div class="progress-wrap"><div class="progress-bar" id="cmp-bar"></div></div>
+        <canvas id="cmp-canvas" style="display:none"></canvas>
+        <img id="cmp-out" style="display:none;width:100%;max-height:180px;object-fit:contain;border-radius:10px;border:1px solid var(--border)"/>
+        <div class="result-actions"><button class="btn-copy" onclick="cmpDownload()">📥 تحميل الصورة المضغوطة</button></div>
+      </div>
+      <div class="result-box" id="ai-cmp-res">
+        <div class="result-label">🤖 تحليل الذكاء الاصطناعي للصورة</div>
+        <div class="result-content" id="ai-cmp-text"></div>
+        <div class="result-actions"><button class="btn-copy" onclick="copyRes('ai-cmp-text',this)">📋 نسخ التحليل</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── NAV ── */
+function goPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+function goHome(){goPage('page-home')}
+
+/* ── FILTER ── */
+function filterCards(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  document.querySelectorAll('.tool-card').forEach(c=>{c.style.display=(cat==='all'||c.dataset.cat===cat)?'flex':'none'});
+}
+
+/* ── CHIPS ── */
+document.addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');if(!chip||!chip.dataset.group)return;
+  document.querySelectorAll(`.chip[data-group="${chip.dataset.group}"]`).forEach(c=>c.classList.remove('selected'));
+  chip.classList.add('selected');
+});
+function getChip(g){const s=document.querySelector(`.chip[data-group="${g}"].selected`);return s?s.textContent.trim():''}
+
+/* ── COLOR ── */
+function selColor(el){document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));el.classList.add('selected')}
+function getColor(){const s=document.querySelector('.color-swatch.selected');return s?s.dataset.color:'الأزرق'}
+
+/* ── CHECKLIST ── */
+function tCheck(el){el.classList.toggle('checked');el.querySelector('.check-box').textContent=el.classList.contains('checked')?'✓':''}
+function getChecked(){return Array.from(document.querySelectorAll('.check-item.checked')).map(e=>e.textContent.replace('✓','').trim())}
+
+/* ── NOTIF ── */
+function notif(msg){const n=document.getElementById('notif');n.textContent=msg;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2500)}
+
+/* ── COPY ── */
+function copyRes(id,btn){
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{
+    btn.textContent='✅ تم النسخ!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 نسخ';btn.classList.remove('copied')},2000);
+  });
+}
+
+/* ── HELPERS ── */
+function showLoad(id){document.getElementById(id).classList.add('show')}
+function hideLoad(id){document.getElementById(id).classList.remove('show')}
+function showRes(box,txt,content){document.getElementById(txt).textContent=content;document.getElementById(box).classList.add('show')}
+
+/* ── CLAUDE API ── */
+async function claude(prompt){
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1200,messages:[{role:"user",content:prompt}]})});
+  const d=await r.json();
+  if(d.content&&d.content[0])return d.content[0].text;
+  throw new Error("no content");
+}
+async function claudeImg(prompt,b64,mime){
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1200,
+      messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:prompt}]}]})});
+  const d=await r.json();
+  if(d.content&&d.content[0])return d.content[0].text;
+  throw new Error("no content");
+}
+
+/* ── TOOL 1: LANDING ── */
+async function runLanding(){
+  const prod=document.getElementById('l-product').value.trim();
+  if(!prod){notif('⚠️ أدخل اسم المنتج أولاً');return}
+  showLoad('l-load');document.getElementById('l-res').classList.remove('show');
+  try{
+    const txt=await claude(`أنت خبير تسويق رقمي. اكتب محتوى كاملاً لصفحة هبوط احترافية باللغة العربية.
+المنتج: ${prod} | الجمهور: ${document.getElementById('l-audience').value||'عام'} | الهدف: ${getChip('lgoal')} | الميزة: ${document.getElementById('l-feature').value||'جودة عالية'} | النبرة: ${getChip('ltone')}
+
+اكتب:
+1️⃣ عنوان رئيسي قوي جداً (Headline)
+2️⃣ عنوان فرعي يشرح القيمة
+3️⃣ وصف المنتج (3 جمل مقنعة)
+4️⃣ 5 مميزات رئيسية مع إيموجي
+5️⃣ شهادة عميل راضٍ (واقعية)
+6️⃣ عرض خاص أو ضمان
+7️⃣ نص زر الشراء CTA لا يُقاوم`);
+    showRes('l-res','l-res-t',txt);
+  }catch(e){notif('❌ حدث خطأ، تحقق من الاتصال')}
+  hideLoad('l-load');
+}
+
+/* ── TOOL 2: LOGO ── */
+async function runLogo(){
+  const name=document.getElementById('logo-name').value.trim();
+  if(!name){notif('⚠️ أدخل اسم العلامة التجارية');return}
+  showLoad('logo-load');document.getElementById('logo-res').classList.remove('show');
+  try{
+    const txt=await claude(`أنت مصمم جرافيك خبير. قدم 3 أفكار إبداعية مفصلة لتصميم شعار.
+الاسم: ${name} | النوع: ${document.getElementById('logo-type').value} | اللون: ${getColor()} | الشخصية: ${getChip('bperson')} | الشعار: ${document.getElementById('logo-slogan').value||'لا يوجد'}
+
+لكل فكرة:
+🎨 اسم الفكرة
+📐 الشكل والعناصر البصرية بالتفصيل
+🎨 الألوان المقترحة مع أكواد HEX
+✍️ نوع الخط المقترح
+💡 المعنى والرسالة
+📱 كيف يبدو على الهاتف والموقع
+⭐ سبب ملاءمته للعلامة`);
+    showRes('logo-res','logo-res-t',txt);
+  }catch(e){notif('❌ حدث خطأ، تحقق من الاتصال')}
+  hideLoad('logo-load');
+}
+
+/* ── TOOL 3: SLIDER ── */
+async function runSlider(){
+  const store=document.getElementById('sl-store').value.trim();
+  if(!store){notif('⚠️ أدخل اسم المتجر');return}
+  showLoad('sl-load');document.getElementById('sl-res').classList.remove('show');
+  try{
+    const txt=await claude(`أنت خبير تسويق إلكتروني. اكتب نصوص سلايدر احترافية جذابة.
+المتجر: ${store} | الموضوع: ${getChip('sltopic')} | عدد الشرائح: ${document.getElementById('sl-count').value} | الخصم: ${document.getElementById('sl-disc').value||'لا يوجد'} | تفاصيل: ${document.getElementById('sl-extra').value||'لا يوجد'}
+
+لكل شريحة:
+━━━━━━━━━━━━━━━
+🖼️ الشريحة [رقم]
+📌 العنوان الرئيسي (أقل من 5 كلمات — قوي وجذاب)
+📝 النص الفرعي (جملة مقنعة واحدة)
+🎯 نص زر CTA
+🖼️ اقتراح الصورة أو الخلفية
+🎨 اللون المقترح للخلفية`);
+    showRes('sl-res','sl-res-t',txt);
+  }catch(e){notif('❌ حدث خطأ، تحقق من الاتصال')}
+  hideLoad('sl-load');
+}
+
+/* ── TOOL 4: PRODUCT IMG ── */
+async function runProductImg(){
+  const name=document.getElementById('pi-name').value.trim();
+  if(!name){notif('⚠️ أدخل اسم المنتج');return}
+  const plat=getChip('piplatform')||'Instagram';
+  showLoad('pi-load');document.getElementById('pi-res').classList.remove('show');
+  try{
+    const txt=await claude(`أنت خبير محتوى رقمي. اكتب محتوى احترافياً لصورة منتج على ${plat}.
+المنتج: ${name} | الوصف: ${document.getElementById('pi-desc').value||'غير محدد'} | المنصة: ${plat} | النوع: ${getChip('pitype')} | السعر: ${document.getElementById('pi-price').value||'غير محدد'}
+
+اكتب:
+🔥 سطر الافتتاح الجذاب (Hook يوقف التمرير)
+✨ وصف المنتج الجذاب (3-4 جمل محفزة)
+⭐ 5 مميزات بإيموجي مناسب
+💰 الدعوة للشراء مع السعر
+#️⃣ 15-20 هاشتاق مناسب لـ${plat}`);
+    showRes('pi-res','pi-res-t',txt);
+  }catch(e){notif('❌ حدث خطأ، تحقق من الاتصال')}
+  hideLoad('pi-load');
+}
+
+/* ── TOOL 5: PUBLISH ── */
+async function runPublish(){
+  const name=document.getElementById('pub-name').value.trim();
+  if(!name){notif('⚠️ أدخل اسم المنتج');return}
+  const plat=getChip('pubplat')||'متجر إلكتروني';
+  showLoad('pub-load');document.getElementById('pub-res').classList.remove('show');
+  try{
+    const txt=await claude(`أنت خبير كتابة محتوى تسويقي. اكتب وصفاً شاملاً ومقنعاً لمنتج على ${plat}.
+المنتج: ${name} | التصنيف: ${document.getElementById('pub-cat').value} | السعر: ${document.getElementById('pub-price').value||'غير محدد'} | المميزات: ${document.getElementById('pub-features').value||'غير محددة'} | المنصة: ${plat} | العناصر: ${getChecked().join(' | ')}
+
+اكتب وصفاً كاملاً يتضمن جميع العناصر المطلوبة، بأسلوب تسويقي مقنع جداً يحفز على الشراء الفوري.`);
+    showRes('pub-res','pub-res-t',txt);
+  }catch(e){notif('❌ حدث خطأ، تحقق من الاتصال')}
+  hideLoad('pub-load');
+}
+
+/* ── TOOL 6: COMPRESS + AI ── */
+let cmpFile=null,cmpBlob=null,cmpFname='compressed.jpg';
+function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(2)+' MB'}
+function cmpDrop(e){e.preventDefault();document.getElementById('cmp-zone').classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))cmpLoad(f)}
+function cmpLoad(file){
+  if(!file)return;cmpFile=file;
+  document.getElementById('cmp-fname').textContent=file.name;
+  document.getElementById('cmp-fsize').textContent=fmtSize(file.size);
+  document.getElementById('cmp-finfo').classList.add('show');
+  const reader=new FileReader();
+  reader.onload=e=>{const img=document.getElementById('cmp-preview');img.src=e.target.result;img.classList.add('show')};
+  reader.readAsDataURL(file);
+  document.getElementById('cmp-opts').style.display='flex';
+  document.getElementById('cmp-res').classList.remove('show');
+  document.getElementById('ai-cmp-res').classList.remove('show');
+}
+async function runCompress(){
+  if(!cmpFile){notif('⚠️ ارفع صورة أولاً');return}
+  showLoad('cmp-load');
+  document.getElementById('cmp-res').classList.remove('show');
+  document.getElementById('ai-cmp-res').classList.remove('show');
+  const quality=parseInt(document.getElementById('qrange').value)/100;
+  const fmt=getChip('fmt')||'JPEG';
+  const use=getChip('imguse')||'متجر إلكتروني';
+  const mime={JPEG:'image/jpeg',PNG:'image/png',WEBP:'image/webp'}[fmt]||'image/jpeg';
+  const img=new Image();
+  const url=URL.createObjectURL(cmpFile);
+  img.onload=async()=>{
+    const canvas=document.getElementById('cmp-canvas');
+    canvas.width=img.width;canvas.height=img.height;
+    canvas.getContext('2d').drawImage(img,0,0);
+    canvas.toBlob(async blob=>{
+      if(!blob){hideLoad('cmp-load');notif('❌ فشل الضغط');return}
+      cmpBlob=blob;
+      const red=((1-blob.size/cmpFile.size)*100).toFixed(1);
+      cmpFname=cmpFile.name.replace(/\.[^.]+$/,'')+'_compressed.'+fmt.toLowerCase();
+      document.getElementById('cmp-stats').innerHTML=
+        `<div>📦 الحجم الأصلي: <strong>${fmtSize(cmpFile.size)}</strong></div>`+
+        `<div>✅ الحجم الجديد: <strong>${fmtSize(blob.size)}</strong></div>`+
+        `<div>🎯 نسبة التوفير: <strong style="color:#059669">${red}%</strong></div>`+
+        `<div>📐 الأبعاد: <strong>${img.width} × ${img.height} بكسل</strong></div>`+
+        `<div>🖼️ الصيغة: <strong>${fmt}</strong></div>`;
+      const bar=document.getElementById('cmp-bar');
+      bar.style.width=Math.max(5,parseFloat(red))+'%';
+      bar.style.background=parseFloat(red)>50?'linear-gradient(90deg,#059669,#6ee7b7)':'linear-gradient(90deg,#1a56db,#60a5fa)';
+      const outImg=document.getElementById('cmp-out');
+      outImg.src=URL.createObjectURL(blob);outImg.style.display='block';
+      document.getElementById('cmp-res').classList.add('show');
+      URL.revokeObjectURL(url);
+      // AI analysis with image
+      try{
+        const r2=new FileReader();
+        r2.onload=async e2=>{
+          const b64=e2.target.result.split(',')[1];
+          const aiTxt=await claudeImg(
+            `أنت خبير تحسين صور للمتاجر الإلكترونية. حلّل هذه الصورة وقدّم تقريراً احترافياً باللغة العربية.
+الاستخدام: ${use} | الحجم بعد الضغط: ${fmtSize(blob.size)} (توفير ${red}%) | الجودة: ${Math.round(quality*100)}% | الصيغة: ${fmt}
+
+قدّم:
+📊 تقييم الصورة:
+- وصف محتوى الصورة وجودتها
+- تقييم الإضاءة والألوان (من 10)
+- مدى جاهزيتها للنشر (من 10)
+
+🎯 توصيات لـ${use}:
+- هل الجودة المختارة مثالية؟
+- هل الصيغة مناسبة؟
+- هل الحجم مناسب للمنصة؟
+
+💡 3 نصائح لتحسين صور المنتج لـ${use}
+📏 أفضل الأبعاد المقترحة
+⭐ التقييم النهائي`,
+            b64, cmpFile.type||'image/jpeg'
+          );
+          document.getElementById('ai-cmp-text').textContent=aiTxt;
+          document.getElementById('ai-cmp-res').classList.add('show');
+          hideLoad('cmp-load');
+        };
+        r2.readAsDataURL(cmpFile);
+      }catch(err){hideLoad('cmp-load');notif('✅ تم الضغط بنجاح')}
+    },mime,quality);
+  };
+  img.src=url;
+}
+function cmpDownload(){
+  if(!cmpBlob)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(cmpBlob);a.download=cmpFname;a.click();
+  notif('✅ جارٍ التحميل...');
+}
+</script>
+</body>
+</html>
